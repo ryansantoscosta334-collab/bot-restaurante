@@ -1,0 +1,12 @@
+{
+  "name": "bot-restaurante",
+  "version": "1.0.0",
+  "description": "Bot de atendimento para restaurante: tira dúvidas, monta o pedido e fecha a conta pelo chat.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/terminal.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "license": "EPL-2.0"
+}
