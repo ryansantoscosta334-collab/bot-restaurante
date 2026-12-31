@@ -9,7 +9,8 @@ O cliente escreve do jeito dele (`2 x-burguer e uma coca`) e o bot entende quant
 ## O que ele faz
 
 - Mostra cardápio, preços e horário de funcionamento
-- Adiciona e remove itens, com limite de 20 unidades por item
+- Adiciona, remove e troca itens na mesma frase (`tira 2 coca e coloca 1 suco`), com limite de 20 unidades por item
+- Entende negação: `não quero mais a coca` tira o item, `não confirmo` não fecha o pedido
 - Fecha o pedido com entrega (cobra taxa e pede endereço) ou retirada
 - Não fecha pedido fora do horário, mas guarda os itens
 
@@ -42,6 +43,7 @@ Os preços são guardados em centavos para não ter erro de arredondamento.
 
 - É uma demonstração: não está ligado ao WhatsApp e não recebe pagamento.
 - O pedido fica só na memória e some ao recarregar a página.
+- Não anota observações, como "sem cebola". Ele avisa quando isso acontece.
 - O restaurante e os preços são fictícios.
 
 ## De onde veio a ideia

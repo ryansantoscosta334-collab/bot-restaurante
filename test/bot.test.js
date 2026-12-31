@@ -99,3 +99,59 @@ test('mensagem vazia ou sem sentido não quebra o bot', () => {
     assert.ok(resposta.length > 0);
   }
 });
+
+// Conversas que derrubaram a primeira versão.
+test('"não confirmo" não fecha o pedido', () => {
+  for (const nao of ['não confirmo', 'não, está errado', 'ok, mas não quero mais']) {
+    const { sessao, resposta } = conversar(['1 suco', 'finalizar', 'retirada', nao]);
+    assert.doesNotMatch(resposta, /confirmado/, nao);
+    assert.deepEqual(sessao.itens, { suco: 1 }, nao);
+  }
+});
+
+test('endereço com a palavra "cancela" não apaga o pedido', () => {
+  const { sessao } = conversar(['1 suco', 'finalizar', 'entrega', 'Rua Cancela, 45, Centro']);
+  assert.equal(sessao.etapa, 'confirmacao');
+  assert.equal(sessao.endereco, 'Rua Cancela, 45, Centro');
+});
+
+test('"não quero" tira o item e nunca coloca', () => {
+  assert.deepEqual(conversar(['não quero coca']).sessao.itens, {});
+  assert.deepEqual(conversar(['2 coca e 1 suco', 'não quero mais a coca']).sessao.itens, { suco: 1 });
+  assert.deepEqual(conversar(['não quero coca, quero 1 suco']).sessao.itens, { suco: 1 });
+});
+
+test('"cancela o suco" tira só o suco; "cancelar pedido" tira tudo', () => {
+  assert.deepEqual(conversar(['1 coca', '1 suco', 'cancela o suco']).sessao.itens, { refri: 1 });
+  assert.deepEqual(conversar(['1 coca', 'quero cancelar o pedido']).sessao, criarSessao());
+});
+
+test('perguntar se tem não coloca no pedido', () => {
+  const { sessao, resposta } = conversar(['tem guaraná?']);
+  assert.deepEqual(sessao.itens, {});
+  assert.match(resposta, /Temos sim/);
+});
+
+test('lê vários itens sem vírgula nem "e", e troca na mesma frase', () => {
+  assert.deepEqual(conversar(['2 x-burguer 1 coca']).sessao.itens, { 'x-burguer': 2, refri: 1 });
+  assert.deepEqual(conversar(['3 coca', 'tira 2 coca e coloca 1 suco']).sessao.itens, { refri: 1, suco: 1 });
+  assert.deepEqual(conversar(['chego em 1 hora, 2 x-salada']).sessao.itens, { 'x-salada': 2 });
+});
+
+test('"sem batata" não vira batata, e o bot avisa que não anota', () => {
+  const { sessao, resposta } = conversar(['x-burguer sem batata']);
+  assert.deepEqual(sessao.itens, { 'x-burguer': 1 });
+  assert.match(resposta, /Não consigo anotar "sem batata"/);
+});
+
+test('responde sobre entrega e pagamento', () => {
+  assert.match(conversar(['quanto é a entrega?']).resposta, /6,00/);
+  assert.match(conversar(['vocês aceitam pix?']).resposta, /Pix/);
+});
+
+test('na confirmação, responde pergunta, muda item e aceita endereço junto', () => {
+  assert.match(conversar(['1 suco', 'finalizar', 'retirada', 'quanto deu?']).resposta, /Total: R\$ 9,90/);
+  assert.deepEqual(conversar(['1 suco', 'finalizar', 'retirada', 'mais 1 coca', 'sim']).sessao, criarSessao());
+  assert.match(conversar(['1 suco', 'finalizar', 'retirada', 'mais 1 coca']).resposta, /Total: R\$ 16,90/);
+  assert.equal(conversar(['1 suco', 'finalizar', 'quero entrega na Rua A, 10']).sessao.endereco, 'Rua A, 10');
+});
